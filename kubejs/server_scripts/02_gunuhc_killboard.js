@@ -5,6 +5,10 @@
 // kill of the game.
 // ============================================================
 
+// Deduplication guard: EntityEvents.death can fire twice for the same death
+// in some KubeJS/Forge builds. Track the last tick each victim was processed.
+const killProcessedTick = new Map(); // victimUUID -> server tickCount
+
 EntityEvents.death('minecraft:player', event => {
     const g = global.GUNUHC;
     if (!g.gameActive) return;
@@ -12,10 +16,15 @@ EntityEvents.death('minecraft:player', event => {
     const victim = event.entity;
     const source = event.source;
 
+    // Deduplicate — skip if this death was already handled this tick
+    const uuid = victim.uuid.toString();
+    const tick = event.server.tickCount;
+    if (killProcessedTick.get(uuid) === tick) return;
+    killProcessedTick.set(uuid, tick);
+
     // source.entity = the entity responsible for the kill
-    const killer = source.entity;
-    if (!killer) return;                             // environment kill (fall, fire, etc.)
-    if (killer.type !== 'minecraft:player') return; // mob kill — not tracked
+    const killer = source.player;  // resolves through projectiles to the attacking player
+    if (!killer) return;           // environment kill, mob kill — not tracked
     if (killer.uuid.equals(victim.uuid)) return;    // self-kill — not tracked
 
     const server = event.server;
@@ -34,10 +43,12 @@ EntityEvents.death('minecraft:player', event => {
         `{"text":"${vTeam}","color":"gray"},{"text":"${victim.username}","color":"white","bold":true}]`
     );
 
-    // Activate the sidebar on the very first kill
+    // Ensure the kills sidebar is always showing after a PvP kill
+    server.runCommandSilent('scoreboard objectives setdisplay sidebar kills');
+
+    // Announce the killboard on the very first kill
     if (!g.killboardActive) {
         g.killboardActive = true;
-        server.runCommandSilent('scoreboard objectives setdisplay sidebar kills');
         server.runCommandSilent(
             'tellraw @a {"text":"[GUNUHC] ★ Killboard is now live!","color":"yellow","bold":true}'
         );

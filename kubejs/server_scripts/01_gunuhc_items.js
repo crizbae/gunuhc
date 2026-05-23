@@ -17,6 +17,4 @@ ItemEvents.foodEaten('minecraft:golden_apple', event => {
 
     // Heal 40 HP = 20 hearts (capped at player's max health)
     player.health = Math.min(player.maxHealth, player.health + 40);
-
-    player.tell('§6✦ Golden Apple restored §c20 hearts§6.');
 });

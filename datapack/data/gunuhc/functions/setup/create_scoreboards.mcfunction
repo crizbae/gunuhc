@@ -4,4 +4,8 @@
 # ============================================================
 
 # Kill tracking — sidebar is activated by KubeJS on first kill
-scoreboard objectives add kills playerKillCount
+# 'dummy' type used so KubeJS manual increments are the sole source of truth
+scoreboard objectives add kills dummy
+
+# Death tracking — auto-incremented by Minecraft on each player death
+scoreboard objectives add deaths deathCount
