@@ -27,7 +27,7 @@ global.GUNUHC = {
 
     // ── Border / Shrink ──────────────────────────────────────
     borderFinalSize:           500,   // Border diameter (blocks) at the end of the shrink
-    borderShrinkSeconds:      1800,   // Seconds to continuously shrink from start size to borderFinalSize (1800 = 30 min)
+    borderShrinkSeconds:      3600,   // Seconds to continuously shrink from start size to borderFinalSize (3600 = 60 min)
     borderGracePeriodSeconds: 3600,   // Grace period (seconds) before shrink begins
 
     // ── Teams ────────────────────────────────────────────────

@@ -71,10 +71,13 @@ ServerEvents.commandRegistry(event => {
         const cz       = Math.floor((minZ + maxZ) / 2);
         const maxRange = Math.floor(Math.min(maxX - minX, maxZ - minZ) / 2);
 
-        // Tag all current online players as game participants.
+        // Tag only assigned team members as game participants.
         // Clear stale tags first in case a previous game didn't clean up.
         server.runCommandSilent('tag @a remove gunuhc_playing');
-        server.runCommandSilent('tag @a add gunuhc_playing');
+        g.teams.forEach(team => {
+            server.runCommandSilent('tag @a[team=' + team + '] add gunuhc_playing');
+        });
+        server.runCommandSilent('gamemode spectator @a[tag=!gunuhc_playing]');
 
         // Clear inventories so all players start fresh
         server.runCommandSilent('clear @a[tag=gunuhc_playing]');
@@ -88,12 +91,7 @@ ServerEvents.commandRegistry(event => {
                 'execute in ' + g.gameDimension + ' run spreadplayers ' + pos.x + ' ' + pos.z + ' 0 20 false @a[team=' + team + ',tag=gunuhc_playing]'
             );
         }
-        // Fallback: scatter any players not assigned to a team
-        server.runCommandSilent(
-            'execute in ' + g.gameDimension + ' run spreadplayers ' + cx + ' ' + cz + ' 50 ' + maxRange + ' false @a[team=,tag=gunuhc_playing]'
-        );
-
-        // Now safe to set the world border — all players are inside the map
+        // Now safe to set the world border — all participants are inside the map
         const borderDiameter = Math.min(maxX - minX, maxZ - minZ);
         g.currentBorderSize = borderDiameter;
         server.runCommandSilent(`execute in ${g.gameDimension} run worldborder center ${cx} ${cz}`);
